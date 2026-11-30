@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "a6b1e8d2-4f93-4d2a-9c61-8b7e6f5a4d3c",
-    "name": "RentAcme - Inventory API",
-    "description": "Inventory API requests through the RentAcme API Gateway.",
+    "name": "RentAcme - Inventory service",
+    "description": "Inventory service requests through the RentAcme Gateway service.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -65,18 +65,13 @@
       },
       {
         "key": "grant_type",
-        "value": "authorization_code_with_pkce",
+        "value": "authorization_code",
         "type": "string"
       },
       {
         "key": "useBrowser",
         "value": false,
         "type": "boolean"
-      },
-      {
-        "key": "id",
-        "value": "collection/0610694b-319a-4827-8867-4103b8610d7f/8b869c13-2d81-4140-8bc0-bb99b4e29eae",
-        "type": "string"
       }
     ]
   },
@@ -129,7 +124,7 @@
             "method": "GET",
             "auth": { "type": "noauth" },
             "header": [],
-            "url": "{{baseUrl}}/api/{{version}}/inventories/brands/{{brandId}}"
+            "url": "{{baseUrl}}/api/{{version}}/inventories/brands/:brandId"
           }
         },
         {
@@ -144,7 +139,7 @@
               "raw": "{\n  \"name\": \"Example Brand\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{baseUrl}}/api/{{version}}/brands"
+            "url": "{{baseUrl}}/api/{{version}}/inventories/brands"
           }
         },
         {
@@ -159,7 +154,7 @@
               "raw": "{\n  \"name\": \"Updated Brand\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{baseUrl}}/api/{{version}}/inventories/brands/{{brandId}}"
+            "url": "{{baseUrl}}/api/{{version}}/inventories/brands/:brandId"
           }
         },
         {
@@ -168,7 +163,7 @@
             "method": "DELETE",
             "header": [
             ],
-            "url": "{{baseUrl}}/api/{{version}}/inventories/brands/{{brandId}}"
+            "url": "{{baseUrl}}/api/{{version}}/inventories/brands/:brandId"
           }
         }
       ]
@@ -189,7 +184,24 @@
           "request": {
             "method": "GET",
             "auth": { "type": "noauth" },
-            "url": "{{baseUrl}}/api/{{version}}/inventories/models/{{modelId}}"
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/models/:modelId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "inventories",
+                "models"
+              ],
+              "variable": [
+                {
+                  "key": "modelId",
+                  "value": ""
+                }
+              ]
+            }
           }
         },
         {
@@ -201,10 +213,89 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Example Model\",\n  \"brandId\": \"{{brandId}}\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"name\": \"M3\",\n  \"yearOfProduction\": 2024,\n  \"numberOfSeats\": 5,\n  \"category\": \"MEDIUM\",\n  \"brandId\": \"{{brandId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/api/{{version}}/inventories/models"
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/models",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "inventories",
+                "models"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Model",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{modelId}}\",\n  \"name\": \"M3 Competition\",\n  \"yearOfProduction\": 2024,\n  \"numberOfSeats\": 4,\n  \"category\": \"MEDIUM\",\n  \"brandId\": \"{{brandId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/models/:modelId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "inventories",
+                "models",
+                ":modelId"
+              ],
+              "variable": [
+                {
+                  "key": "modelId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Model",
+          "request": {
+            "method": "DELETE",
+            "header": [
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/models/:modelId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "inventories",
+                "models",
+                ":modelId"
+              ],
+              "variable": [
+                {
+                  "key": "modelId",
+                  "value": ""
+                }
+              ]
+            }
           }
         }
       ]
@@ -217,7 +308,28 @@
           "request": {
             "method": "GET",
             "auth": { "type": "noauth" },
-            "url": "{{baseUrl}}/api/{{version}}/inventories/variants"
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/variants?page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "inventories",
+                "variants"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
           }
         },
         {
@@ -225,7 +337,25 @@
           "request": {
             "method": "GET",
             "auth": { "type": "noauth" },
-            "url": "{{baseUrl}}/api/{{version}}/inventories/variants/{{variantId}}"
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/variants/:variantId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "inventories",
+                "variants",
+                ":variantId"
+              ],
+              "variable": [
+                {
+                  "key": "variantId",
+                  "value": ""
+                }
+              ]
+            }
           }
         },
         {
@@ -237,10 +367,21 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Example Variant\",\n  \"modelId\": \"{{modelId}}\"\n}",
+              "raw": "{\n  \"name\": \"M3 xDrive\",\n  \"gearbox\": 1,\n  \"fuelType\": 0,\n  \"power\": 503,\n  \"engineSize\": 3000,\n  \"modelId\": \"{{modelId}}\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{baseUrl}}/api/{{version}}/inventories/variants"
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/variants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "inventories",
+                "variants"
+              ]
+            }
           }
         },
         {
@@ -252,10 +393,28 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Updated Variant\"\n}",
+              "raw": "{\n  \"id\": \"{{variantId}}\",\n  \"name\": \"M3 xDrive Competition\",\n  \"gearbox\": 1,\n  \"fuelType\": 0,\n  \"power\": 510,\n  \"engineSize\": 3000,\n  \"modelId\": \"{{modelId}}\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{baseUrl}}/api/{{version}}/inventories/variants/{{variantId}}"
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/variants/:variantId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "inventories",
+                "variants",
+                ":variantId"
+              ],
+              "variable": [
+                {
+                  "key": "variantId",
+                  "value": ""
+                }
+              ]
+            }
           }
         },
         {
@@ -264,7 +423,25 @@
             "method": "DELETE",
             "header": [
             ],
-            "url": "{{baseUrl}}/api/{{version}}/inventories/variants/{{variantId}}"
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/variants/:variantId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "inventories",
+                "variants",
+                ":variantId"
+              ],
+              "variable": [
+                {
+                  "key": "variantId",
+                  "value": ""
+                }
+              ]
+            }
           }
         }
       ]
@@ -282,7 +459,7 @@
             "header": [
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/{{version}}/inventories/vehicles?page=3&pageSize=10",
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/vehicles?page=1&pageSize=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -295,7 +472,7 @@
               "query": [
                 {
                   "key": "page",
-                  "value": "3"
+                  "value": "1"
                 },
                 {
                   "key": "pageSize",
@@ -303,8 +480,7 @@
                 }
               ]
             }
-          },
-          "response": []
+          }
         },
         {
           "name": "Search Vehicles",
@@ -346,38 +522,7 @@
                 }
               ]
             }
-          },
-          "response": []
-        },
-        {
-          "name": "Create Vehicle",
-          "request": {
-            "method": "POST",
-            "header": [
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"rentalPricePerDay\": 150.00,\n  \"variantId\": \"{{variantId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/{{version}}/inventories/vehicles",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "{{version}}",
-                "inventories",
-                "vehicles"
-              ]
-            }
-          },
-          "response": []
+          }
         },
         {
           "name": "Get Vehicle by ID",
@@ -407,14 +552,50 @@
                 }
               ]
             }
-          },
-          "response": []
+          }
+        },
+        {
+          "name": "Create Vehicle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rentalPricePerDay\": 150.00,\n  \"variantId\": \"{{variantId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/inventories/vehicles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "inventories",
+                "vehicles"
+              ]
+            }
+          }
         },
         {
           "name": "Update Vehicle",
           "request": {
             "method": "PUT",
             "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -444,8 +625,7 @@
                 }
               ]
             }
-          },
-          "response": []
+          }
         },
         {
           "name": "Delete Vehicle",
@@ -472,8 +652,7 @@
                 }
               ]
             }
-          },
-          "response": []
+          }
         }
       ]
     }

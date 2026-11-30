@@ -5,20 +5,24 @@ import com.pixellabs.user.domain.userAggregate.User;
 import com.pixellabs.user.domain.userAggregate.UserRepository;
 import com.pixellabs.user.domain.userAggregate.exceptions.UserDomainException;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.UUID;
 
+@Validated
 @Service
 @RequiredArgsConstructor
 public class UpdateUserHandler {
     private final UserRepository userRepository;
 
-    @CacheEvict(value = "users", allEntries = true)
+    @CacheEvict(value = "users", key = "#id")
     @Transactional
-    public User handle(UUID id, UpdateUserCommand command) throws UserDomainException {
+    public User handle(@NotNull UUID id, @Valid UpdateUserCommand command) throws UserDomainException {
         User user = userRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("User not found."));
 

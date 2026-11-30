@@ -19,6 +19,14 @@
 		<grpc.version>1.84.1</grpc.version>
 		<mockito.version>5.23.0</mockito.version>
 		<maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
+		<temporal.version>1.40.0</temporal.version>
+
+		<rentacme.eventbus.version>1.0.0</rentacme.eventbus.version>
+		<rentacme.libs.messaging.version>1.0.0</rentacme.libs.messaging.version>
+		<rentacme.security-grpc.version>1.0.0</rentacme.security-grpc.version>
+		<rentacme.inventory-grpc.version>1.0.0</rentacme.inventory-grpc.version>
+		<rentacme.user-grpc.version>1.0.0</rentacme.user-grpc.version>
+		<rentacme.reservation-grpc.version>1.0.0</rentacme.reservation-grpc.version>
 	</properties>
 
 	<dependencies>
@@ -127,26 +135,41 @@
 			<artifactId>mapstruct</artifactId>
 			<version>${mapstruct.version}</version>
 		</dependency>
+		<dependency>
+			<groupId>io.temporal</groupId>
+			<artifactId>temporal-spring-boot-starter</artifactId>
+			<version>${temporal.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>io.temporal</groupId>
+			<artifactId>temporal-sdk</artifactId>
+			<version>${temporal.version}</version>
+		</dependency>
 
 		<dependency>
 			<groupId>com.pixellabs</groupId>
 			<artifactId>eventbus</artifactId>
-			<version>1.0.0</version>
+			<version>${rentacme.eventbus.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.pixellabs.libs</groupId>
+			<artifactId>messaging</artifactId>
+			<version>${rentacme.libs.messaging.version}</version>
 		</dependency>
         <dependency>
             <groupId>com.pixellabs</groupId>
             <artifactId>inventory-grpc</artifactId>
-            <version>1.0.0</version>
+            <version>${rentacme.inventory-grpc.version}</version>
         </dependency>
 		<dependency>
 			<groupId>com.pixellabs</groupId>
 			<artifactId>user-grpc</artifactId>
-			<version>1.0.0</version>
+			<version>${rentacme.user-grpc.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>com.pixellabs</groupId>
 			<artifactId>reservation-grpc</artifactId>
-			<version>1.0.0</version>
+			<version>${rentacme.reservation-grpc.version}</version>
 		</dependency>
     </dependencies>
 

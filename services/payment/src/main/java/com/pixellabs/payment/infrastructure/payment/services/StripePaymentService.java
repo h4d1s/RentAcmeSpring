@@ -22,6 +22,7 @@ public class StripePaymentService {
     private final PaymentProperties paymentProperties;
 
     public PaymentIntent createIntent(
+        UUID correlateId,
         UUID bookingId,
         UUID userId,
         BigDecimal amount,
@@ -30,6 +31,7 @@ public class StripePaymentService {
             .setAmount(amount.movePointRight(2).longValueExact())
             .setCurrency(paymentProperties.currency())
             .setCustomer(customerId)
+            .putMetadata("correlateId", correlateId.toString())
             .putMetadata("bookingId", bookingId.toString())
             .putMetadata("userId", userId.toString())
             .setAutomaticPaymentMethods(
@@ -47,7 +49,6 @@ public class StripePaymentService {
         CustomerListParams params = CustomerListParams.builder()
             .setEmail(email)
             .build();
-
         return stripeClient.v1()
             .customers()
             .list(params)
@@ -69,5 +70,16 @@ public class StripePaymentService {
         return stripeClient.v1()
             .customers()
             .create(params);
+    }
+
+    public UUID getCorrelationId(String paymentIntentId) throws Exception {
+        PaymentIntent paymentIntent = stripeClient.v1()
+            .paymentIntents()
+            .retrieve(paymentIntentId);
+        String correlationId = paymentIntent.getMetadata().get("correlateId");
+        if (correlationId == null || correlationId.isBlank()) {
+            throw new Exception("Missing correlationId in Stripe PaymentIntent metadata");
+        }
+        return UUID.fromString(correlationId);
     }
 }

@@ -15,6 +15,11 @@
 
 	<properties>
 		<mapstruct.version>1.6.3</mapstruct.version>
+
+		<rentacme.eventbus.version>1.0.0</rentacme.eventbus.version>
+		<rentacme.security-grpc.version>1.0.0</rentacme.security-grpc.version>
+		<rentacme.inventory-grpc.version>1.0.0</rentacme.inventory-grpc.version>
+		<rentacme.libs.messaging.version>1.0.0</rentacme.libs.messaging.version>
 	</properties>
 
 	<dependencies>
@@ -102,19 +107,24 @@
 		<dependency>
 			<groupId>com.pixellabs</groupId>
 			<artifactId>eventbus</artifactId>
-			<version>1.0.0</version>
+			<version>${rentacme.eventbus.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>com.pixellabs</groupId>
 			<artifactId>security-grpc</artifactId>
-			<version>1.0.0</version>
+			<version>${rentacme.security-grpc.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>com.pixellabs</groupId>
 			<artifactId>inventory-grpc</artifactId>
-			<version>1.0.0</version>
+			<version>${rentacme.inventory-grpc.version}</version>
 		</dependency>
-	</dependencies>
+        <dependency>
+            <groupId>com.pixellabs.libs</groupId>
+            <artifactId>messaging</artifactId>
+            <version>${rentacme.libs.messaging.version}</version>
+        </dependency>
+    </dependencies>
 
 	<build>
 		<plugins>

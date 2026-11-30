@@ -15,6 +15,10 @@
 
 	<properties>
 		<grpc.version>1.68.1</grpc.version>
+
+		<rentacme.eventbus.version>1.0.0</rentacme.eventbus.version>
+		<rentacme.user-grpc.version>1.0.0</rentacme.user-grpc.version>
+		<rentacme.libs.messaging.version>1.0.0</rentacme.libs.messaging.version>
 	</properties>
 
 	<dependencies>
@@ -84,14 +88,19 @@
 		<dependency>
 			<groupId>com.pixellabs</groupId>
 			<artifactId>eventbus</artifactId>
-			<version>1.0.0</version>
+			<version>${rentacme.eventbus.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>com.pixellabs</groupId>
 			<artifactId>user-grpc</artifactId>
-			<version>1.0.0</version>
+			<version>${rentacme.user-grpc.version}</version>
 		</dependency>
-	</dependencies>
+        <dependency>
+            <groupId>com.pixellabs.libs</groupId>
+            <artifactId>messaging</artifactId>
+            <version>${rentacme.libs.messaging.version}</version>
+        </dependency>
+    </dependencies>
 
 	<build>
 		<plugins>

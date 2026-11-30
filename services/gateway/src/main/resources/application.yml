@@ -7,21 +7,21 @@ spring:
         webmvc:
           routes:
             - id: inventory-service
-              uri: http://inventory-api:8080
+              uri: http://inventory-service:8080
               predicates:
                 - Path=/api/{version}/inventories/**
               filters:
                 - RewritePath=/api/(?<version>[^/]+)/inventories/?(?<segment>.*), /api/${version}/${segment}
 
             - id: reservation-service
-              uri: http://reservation-api:8080
+              uri: http://reservation-service:8080
               predicates:
                 - Path=/api/{version}/reservations/**
               filters:
                 - RewritePath=/api/(?<version>[^/]+)/reservations/?(?<segment>.*), /api/${version}/${segment}
 
             - id: account-service
-              uri: http://user-api:8080
+              uri: http://user-service:8080
               predicates:
                 - Path=/api/{version}/accounts/**
               filters:

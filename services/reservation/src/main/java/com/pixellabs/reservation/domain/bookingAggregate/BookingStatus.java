@@ -1,7 +1,14 @@
 package com.pixellabs.reservation.domain.bookingAggregate;
 
 public enum BookingStatus {
-    RESERVED,
+    PENDING_PAYMENT,
+    CONFIRMED,
+    ACTIVE,
+    OVERDUE,
+    RETURNED,
+    COMPLETED,
     CANCELED,
-    COMPLETED
+    NO_SHOW,
+    EXPIRED, // Payment expired
+    FAILED
 }

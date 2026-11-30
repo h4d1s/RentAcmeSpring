@@ -15,7 +15,8 @@ public final class TestAuthentication {
             "password",
             List.of(
                 new SimpleGrantedAuthority("booking.reserve"),
-                new SimpleGrantedAuthority("booking.cancel"),
+                new SimpleGrantedAuthority("booking.cancel.own"),
+                new SimpleGrantedAuthority("booking.cancel.any"),
                 new SimpleGrantedAuthority("booking.complete"),
                 new SimpleGrantedAuthority("booking.view.own"),
                 new SimpleGrantedAuthority("booking.view.any")

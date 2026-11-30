@@ -12,6 +12,7 @@
 
     <modules>
         <module>libs/eventbus</module>
+        <module>libs/messaging</module>
         <module>libs/security-grpc</module>
         <module>libs/inventory-grpc</module>
         <module>libs/user-grpc</module>
@@ -22,7 +23,6 @@
         <module>services/payment</module>
         <module>services/reservation</module>
         <module>services/user</module>
-        <module>services/state-machine</module>
     </modules>
 
     <properties>

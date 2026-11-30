@@ -8,7 +8,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record UpdateVehicleCommand(
-    UUID id,
     @NotNull
     @DecimalMin(value = "0.0", inclusive = false)
     BigDecimal rentalPricePerDay,

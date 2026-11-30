@@ -14,4 +14,9 @@ public record KeycloakClientIntegrationEvent(
     String error,
     String representation,
     KeycloakAuthDetails keycloakAuthDetails
-) {}
+) {
+    public static final String EVENT_TYPE = "keycloak.client";
+    public String eventType() {
+        return EVENT_TYPE;
+    }
+}

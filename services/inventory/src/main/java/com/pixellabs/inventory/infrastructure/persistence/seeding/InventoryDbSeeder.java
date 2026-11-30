@@ -44,7 +44,6 @@ public class InventoryDbSeeder implements ApplicationRunner {
             log.info("Starting inventory database seeding.");
 
             ClassPathResource resource = new ClassPathResource("json/brands.json");
-
             BrandSourceEntry[] sourceBrands = objectMapper.readValue(
                 resource.getInputStream(),
                 BrandSourceEntry[].class

@@ -17,8 +17,27 @@ public class BookingAuthorization {
         return hasAuthority(authentication, "booking.reserve");
     }
 
-    public boolean canCancel(Authentication authentication) {
-        return hasAuthority(authentication, "booking.cancel");
+    public boolean canPickup(Authentication authentication) {
+        return hasAuthority(authentication, "booking.pickup");
+    }
+
+    public boolean canReturn(Authentication authentication) {
+        return hasAuthority(authentication, "booking.return");
+    }
+
+    public boolean canCancel(
+        Authentication authentication,
+        UUID id) {
+        if (hasAuthority(
+            authentication,
+            "booking.cancel.any"
+        )) {
+            return true;
+        }
+        return hasAuthority(
+            authentication,
+            "booking.cancel.own"
+        ) && isOwner(authentication, id);
     }
 
     public boolean canComplete(Authentication authentication) {

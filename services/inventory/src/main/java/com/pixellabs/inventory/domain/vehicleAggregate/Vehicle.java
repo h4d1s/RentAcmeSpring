@@ -3,6 +3,9 @@ package com.pixellabs.inventory.domain.vehicleAggregate;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import com.pixellabs.inventory.domain.shared.AggregateType;
+import com.pixellabs.inventory.domain.shared.AggregateTypes;
+import com.pixellabs.inventory.domain.vehicleAggregate.events.VehicleReservedDomainEvent;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.domain.AbstractAggregateRoot;
@@ -15,7 +18,8 @@ import com.pixellabs.inventory.domain.vehicleAggregate.events.VehicleCreatedDoma
 @Getter
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Vehicle extends AbstractAggregateRoot<Vehicle> {
+public class Vehicle extends AbstractAggregateRoot<Vehicle>
+	implements AggregateType {
     @Id
 	private UUID id;
 	private BigDecimal rentalPricePerDay;
@@ -27,7 +31,6 @@ public class Vehicle extends AbstractAggregateRoot<Vehicle> {
 
 	@JsonIgnore
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "variant_id")
     private Variant variant;
 	
 	public Vehicle(
@@ -41,8 +44,8 @@ public class Vehicle extends AbstractAggregateRoot<Vehicle> {
 		this.id = UUID.randomUUID();
 		updateRentalPrice(rentalPricePerDay);
 		updateRegistrationPlates(registrationPlates);
-		updateMileageKm(mileageKm);
-		updateStatus(status);
+		recordMileage(mileageKm);
+		this.status = status;
 		
 		registerEvent(new VehicleCreatedDomainEvent(this.id));
 	}
@@ -52,9 +55,9 @@ public class Vehicle extends AbstractAggregateRoot<Vehicle> {
 		this.rentalPricePerDay = price;
 	}
 
-	public void updateMileageKm(int mileageKm) throws InventoryDomainException {
+	public void recordMileage(int mileageKm) throws InventoryDomainException {
 		validateMileageKm(mileageKm);
-		this.mileageKm = mileageKm;
+		this.mileageKm += mileageKm;
 	}
 
 	public void updateRegistrationPlates(String plates) throws InventoryDomainException {
@@ -70,8 +73,66 @@ public class Vehicle extends AbstractAggregateRoot<Vehicle> {
 		this.variant = variant;
 	}
 
-	public void updateStatus(VehicleStatus status) {
-		this.status = status;
+	public void reserve() throws InventoryDomainException {
+		if (status != VehicleStatus.AVAILABLE) {
+			throw new InventoryDomainException(
+				"Only available vehicles can be reserved."
+			);
+		}
+
+		this.status = VehicleStatus.RESERVED;
+		registerEvent(new VehicleReservedDomainEvent(this.id));
+	}
+
+	public void rent() throws InventoryDomainException {
+		if (status != VehicleStatus.RESERVED) {
+			throw new InventoryDomainException(
+				"Only reserved vehicles can be rented."
+			);
+		}
+
+		this.status = VehicleStatus.RENTED;
+	}
+
+	public void returnVehicle() throws InventoryDomainException {
+		if (status == VehicleStatus.AVAILABLE) {
+			throw new InventoryDomainException(
+				"Vehicle is already available."
+			);
+		}
+
+		this.status = VehicleStatus.AVAILABLE;
+	}
+
+	public void sendToMaintenance() throws InventoryDomainException {
+		if (!(status == VehicleStatus.AVAILABLE
+		    || status == VehicleStatus.DISABLED)) {
+			throw new InventoryDomainException(
+				"Cannot enter maintenance."
+			);
+		}
+
+		this.status = VehicleStatus.MAINTENANCE;
+	}
+
+	public void completeMaintenance() throws InventoryDomainException {
+		if (status != VehicleStatus.MAINTENANCE) {
+			throw new InventoryDomainException(
+				"Vehicle is not under maintenance."
+			);
+		}
+
+		this.status = VehicleStatus.AVAILABLE;
+	}
+
+	public void disable() throws InventoryDomainException {
+		if (status == VehicleStatus.DISABLED) {
+			throw new InventoryDomainException(
+				"Vehicle is already disabled."
+			);
+		}
+
+		this.status = VehicleStatus.DISABLED;
 	}
 
 	private void validateRentalPrice(BigDecimal price) throws InventoryDomainException  {
@@ -87,8 +148,13 @@ public class Vehicle extends AbstractAggregateRoot<Vehicle> {
 	}
 
 	private void validateMileageKm(int mileageKm) throws InventoryDomainException  {
-		if (mileageKm < 0) {
+		if (mileageKm <= 0) {
 			throw new InventoryDomainException("Mileage must be greater than zero.");
 		}
+	}
+
+	@Override
+	public String aggregateType() {
+		return AggregateTypes.VEHICLE;
 	}
 }

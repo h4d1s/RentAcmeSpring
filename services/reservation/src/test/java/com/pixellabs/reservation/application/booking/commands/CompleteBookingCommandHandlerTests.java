@@ -1,17 +1,19 @@
 package com.pixellabs.reservation.application.booking.commands;
 
-import com.pixellabs.reservation.application.useCases.bookings.commands.completeBooking.CompleteBookingCommand;
+import com.pixellabs.libs.messaging.outbox.OutboxEventRepository;
 import com.pixellabs.reservation.application.useCases.bookings.commands.completeBooking.CompleteBookingHandler;
 import com.pixellabs.reservation.domain.bookingAggregate.Booking;
 import com.pixellabs.reservation.domain.bookingAggregate.BookingRepository;
 import com.pixellabs.reservation.domain.bookingAggregate.BookingStatus;
 import com.pixellabs.reservation.application.exceptions.NotFoundException;
 import com.pixellabs.reservation.domain.exceptions.ReservationDomainException;
+import org.apache.coyote.BadRequestException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -27,23 +29,29 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public class CompleteBookingCommandHandlerTests {
     @Mock
     private BookingRepository bookingRepository;
+    @Mock
+    private ObjectMapper objectMapper;
+    @Mock
+    private OutboxEventRepository outboxEventRepository;
 
     @InjectMocks
     private CompleteBookingHandler handler;
 
     @Test
-    void handle_WhenBookingExists_ShouldCompleteBooking() throws ReservationDomainException {
+    void handle_WhenBookingExists_ShouldCompleteBooking()
+        throws ReservationDomainException, BadRequestException {
         // Arrange
         UUID bookingId = UUID.randomUUID();
         Booking booking = createBooking();
+        booking.confirm();
+        booking.pickUp();
+        booking.returnVehicle(1000);
 
         when(bookingRepository.findById(bookingId))
             .thenReturn(Optional.of(booking));
 
-        CompleteBookingCommand command = new CompleteBookingCommand(bookingId);
-
         // Act
-        handler.handle(command);
+        handler.handle(bookingId);
 
         // Assert
         assertThat(booking.getStatus())
@@ -58,10 +66,8 @@ public class CompleteBookingCommandHandlerTests {
         when(bookingRepository.findById(bookingId))
             .thenReturn(Optional.empty());
 
-        CompleteBookingCommand command = new CompleteBookingCommand(bookingId);
-
         // Act & Assert
-        assertThatThrownBy(() -> handler.handle(command))
+        assertThatThrownBy(() -> handler.handle(bookingId))
             .isInstanceOf(NotFoundException.class);
     }
 
@@ -70,15 +76,16 @@ public class CompleteBookingCommandHandlerTests {
         // Arrange
         UUID bookingId = UUID.randomUUID();
         Booking booking = createBooking();
-        booking.updateCompleteStatus();
+        booking.confirm();
+        booking.pickUp();
+        booking.returnVehicle(1000);
+        booking.complete();
 
         when(bookingRepository.findById(bookingId))
             .thenReturn(Optional.of(booking));
 
-        CompleteBookingCommand command = new CompleteBookingCommand(bookingId);
-
         // Act & Assert
-        assertThatThrownBy(() -> handler.handle(command))
+        assertThatThrownBy(() -> handler.handle(bookingId))
             .isInstanceOf(ReservationDomainException.class);
 
         assertThat(booking.getStatus())
@@ -90,15 +97,13 @@ public class CompleteBookingCommandHandlerTests {
         // Arrange
         UUID bookingId = UUID.randomUUID();
         Booking booking = createBooking();
-        booking.updateCanceledStatus();
+        booking.cancel();
 
         when(bookingRepository.findById(bookingId))
             .thenReturn(Optional.of(booking));
 
-        CompleteBookingCommand command = new CompleteBookingCommand(bookingId);
-
         // Act & Assert
-        assertThatThrownBy(() -> handler.handle(command))
+        assertThatThrownBy(() -> handler.handle(bookingId))
             .isInstanceOf(ReservationDomainException.class);
 
         assertThat(booking.getStatus())

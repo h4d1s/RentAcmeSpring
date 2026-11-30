@@ -1,7 +1,7 @@
 package com.pixellabs.reservation.api;
 
-import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBoooking.CancelBookingCommand;
-import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBoooking.CancelBookingHandler;
+import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBooking.CancelBookingCommand;
+import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBooking.CancelBookingHandler;
 import com.pixellabs.reservation.application.useCases.bookings.commands.completeBooking.CompleteBookingCommand;
 import com.pixellabs.reservation.application.useCases.bookings.commands.completeBooking.CompleteBookingHandler;
 import com.pixellabs.reservation.application.useCases.bookings.commands.reserveBooking.ReserveBookingCommand;
@@ -211,32 +211,29 @@ public class BookingControllerTestsIT extends BookingIntegrationTestBaseIT {
     @Test
     void cancelBooking_WhenAuthorizedAndValid_ShouldReturnOk()
         throws Exception {
-        CancelBookingCommand command = new CancelBookingCommand(UUID.randomUUID());
-
-        mockMvc.perform(post(BASE_URL + "/cancel")
+        UUID id = UUID.randomUUID();
+        CancelBookingCommand command = new CancelBookingCommand();
+        mockMvc.perform(post(BASE_URL + "/" + id + "/cancel")
                 .with(authentication(
                     TestAuthentication.userWithAllBookingPermissions()
                 ))
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(command)))
+                .with(csrf()))
             .andExpect(status().isOk());
 
         verify(cancelBookingHandler)
-            .handle(any(CancelBookingCommand.class));
+            .handle(id);
     }
 
     @Test
     void cancelBooking_WhenUserHasNoPermission_ShouldReturnForbidden()
         throws Exception {
-        CancelBookingCommand command = new CancelBookingCommand(UUID.randomUUID());
-        mockMvc.perform(post(BASE_URL + "/cancel")
+        UUID id = UUID.randomUUID();
+        CancelBookingCommand command = new CancelBookingCommand();
+        mockMvc.perform(post(BASE_URL + "/" + id + "/cancel")
                 .with(authentication(
                     TestAuthentication.userWithoutPermissions()
                 ))
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(command)))
+                .with(csrf()))
             .andExpect(status().isForbidden());
 
         verifyNoInteractions(cancelBookingHandler);
@@ -247,31 +244,29 @@ public class BookingControllerTestsIT extends BookingIntegrationTestBaseIT {
     @Test
     void completeBooking_WhenAuthorizedAndValid_ShouldReturnOk()
         throws Exception {
-        CompleteBookingCommand command = new CompleteBookingCommand(UUID.randomUUID());
-        mockMvc.perform(post(BASE_URL + "/complete")
+        UUID id = UUID.randomUUID();
+        CompleteBookingCommand command = new CompleteBookingCommand();
+        mockMvc.perform(post(BASE_URL + "/" + id + "/complete")
                 .with(authentication(
                     TestAuthentication.userWithAllBookingPermissions()
                 ))
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(command)))
+                .with(csrf()))
             .andExpect(status().isOk());
 
         verify(completeBookingHandler)
-            .handle(any(CompleteBookingCommand.class));
+            .handle(id);
     }
 
     @Test
     void completeBooking_WhenUserHasNoPermission_ShouldReturnForbidden()
         throws Exception {
-        CompleteBookingCommand command = new CompleteBookingCommand(UUID.randomUUID());
-        mockMvc.perform(post(BASE_URL + "/complete")
+        UUID id = UUID.randomUUID();
+        CompleteBookingCommand command = new CompleteBookingCommand();
+        mockMvc.perform(post(BASE_URL + "/" + id + "/complete")
                 .with(authentication(
                     TestAuthentication.userWithoutPermissions()
                 ))
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(command)))
+                .with(csrf()))
             .andExpect(status().isForbidden());
 
         verifyNoInteractions(completeBookingHandler);

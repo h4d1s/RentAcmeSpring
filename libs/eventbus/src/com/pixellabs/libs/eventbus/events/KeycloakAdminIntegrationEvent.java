@@ -10,5 +10,10 @@ public record KeycloakAdminIntegrationEvent(
     String resourcePath,
     String representation,
     String error
-) {}
+) {
+    public static final String EVENT_TYPE = "keycloak.admin";
+    public String eventType() {
+        return EVENT_TYPE;
+    }
+}
 

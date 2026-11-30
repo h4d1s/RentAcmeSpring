@@ -1,6 +1,6 @@
 package com.pixellabs.libs.eventbus.commands;
 
-import com.pixellabs.libs.eventbus.BaseIntegrationEvent;
+import com.pixellabs.libs.eventbus.events.IntegrationEvent;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -12,9 +12,17 @@ public record CreatePaymentIntentCommand(
     UUID correlateId,
 
     @NotNull
+    UUID bookingId,
+
+    @NotNull
     UUID userId,
 
     @NotNull
     @Positive
     BigDecimal totalPrice
-) implements BaseIntegrationEvent {}
+) implements IntegrationEvent {
+    @Override
+    public String eventType() {
+        return "";
+    }
+}

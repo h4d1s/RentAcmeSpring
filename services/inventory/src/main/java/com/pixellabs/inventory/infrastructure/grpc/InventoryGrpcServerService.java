@@ -6,7 +6,6 @@ import com.pixellabs.inventory.domain.vehicleAggregate.VehicleRepository;
 import com.pixellabs.inventory.grpc.*;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.grpc.server.service.GrpcService;
 
 import java.util.UUID;
@@ -15,7 +14,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class InventoryGrpcServerService
         extends InventoryProtoServiceGrpc.InventoryProtoServiceImplBase {
-
     private final VehicleRepository vehicleRepository;
 
     @Override
@@ -31,7 +29,6 @@ public class InventoryGrpcServerService
             .setRentalPricePerDay(vehicle.getRentalPricePerDay().doubleValue())
             .setVariantId(vehicle.getVariant().getId().toString())
             .build();
-
         responseObserver.onNext(response);
         responseObserver.onCompleted();
     }

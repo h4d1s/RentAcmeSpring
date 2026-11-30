@@ -2,6 +2,8 @@ package com.pixellabs.user.domain.userAggregate;
 
 import java.util.UUID;
 
+import com.pixellabs.user.domain.shared.AggregateType;
+import com.pixellabs.user.domain.shared.AggregateTypes;
 import com.pixellabs.user.domain.userAggregate.exceptions.UserDomainException;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Table;
@@ -20,7 +22,8 @@ import lombok.NoArgsConstructor;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "app_user")
-public class User extends AbstractAggregateRoot<User> {
+public class User extends AbstractAggregateRoot<User>
+	implements AggregateType {
 	@Id
 	private UUID id;
 	private String externalId;
@@ -63,11 +66,11 @@ public class User extends AbstractAggregateRoot<User> {
 		this.username = username;
 	}
 
-	public void updateFirstName(String firstName) throws UserDomainException {
+	public void updateFirstName(String firstName) {
 		this.firstName = firstName;
 	}
 
-	public void updateLastName(String lastName) throws UserDomainException {
+	public void updateLastName(String lastName) {
 		this.lastName = lastName;
 	}
 
@@ -79,7 +82,7 @@ public class User extends AbstractAggregateRoot<User> {
 		this.address = new Address(street, city, postalCode, country);
 	}
 
-	public void updatePhoneNumber(String phoneNumber) throws UserDomainException {
+	public void updatePhoneNumber(String phoneNumber) {
 		this.phoneNumber = phoneNumber;
 	}
 
@@ -102,5 +105,10 @@ public class User extends AbstractAggregateRoot<User> {
 		if (value == null || value.isBlank()) {
 			throw new UserDomainException(fieldName + " must not be empty.");
 		}
+	}
+
+	@Override
+	public String aggregateType() {
+		return AggregateTypes.USER;
 	}
 }

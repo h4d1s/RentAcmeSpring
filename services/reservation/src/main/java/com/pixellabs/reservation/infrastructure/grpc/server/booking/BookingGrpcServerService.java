@@ -8,7 +8,6 @@ import com.pixellabs.reservation.domain.bookingAggregate.Booking;
 import com.pixellabs.reservation.domain.bookingAggregate.BookingRepository;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.grpc.server.service.GrpcService;
 import org.springframework.security.access.prepost.PreAuthorize;
 
@@ -29,7 +28,7 @@ public class BookingGrpcServerService
         Booking booking = bookingRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("Booking not found."));
 
-        var response = GetBookingResponse.newBuilder()
+        GetBookingResponse response = GetBookingResponse.newBuilder()
             .setId(booking.getId().toString())
             .setVehicleId(booking.getVehicleId().toString())
             .setUserId(booking.getUserId().toString())
