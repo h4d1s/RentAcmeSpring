@@ -53,6 +53,10 @@ public class ReserveBookingHandler {
 		);
 
 		GetVehicleResponse response = inventoryGrpcClientService.getVehicle(booking.getVehicleId());
+		if (response == null) {
+			throw new Exception("Inventory service returned a null vehicle response");
+		}
+
         booking.updatePrice(BigDecimal.valueOf(response.getRentalPricePerDay()));
 		bookingRepository.save(booking);
 

@@ -213,14 +213,11 @@ public class BookingControllerTestsIT extends BookingIntegrationTestBaseIT {
         throws Exception {
         UUID id = UUID.randomUUID();
         CancelBookingCommand command = new CancelBookingCommand();
-
-        mockMvc.perform(post(BASE_URL + "/cancel")
+        mockMvc.perform(post(BASE_URL + "/" + id + "/cancel")
                 .with(authentication(
                     TestAuthentication.userWithAllBookingPermissions()
                 ))
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(command)))
+                .with(csrf()))
             .andExpect(status().isOk());
 
         verify(cancelBookingHandler)
@@ -230,14 +227,13 @@ public class BookingControllerTestsIT extends BookingIntegrationTestBaseIT {
     @Test
     void cancelBooking_WhenUserHasNoPermission_ShouldReturnForbidden()
         throws Exception {
+        UUID id = UUID.randomUUID();
         CancelBookingCommand command = new CancelBookingCommand();
-        mockMvc.perform(post(BASE_URL + "/cancel")
+        mockMvc.perform(post(BASE_URL + "/" + id + "/cancel")
                 .with(authentication(
                     TestAuthentication.userWithoutPermissions()
                 ))
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(command)))
+                .with(csrf()))
             .andExpect(status().isForbidden());
 
         verifyNoInteractions(cancelBookingHandler);
@@ -250,13 +246,11 @@ public class BookingControllerTestsIT extends BookingIntegrationTestBaseIT {
         throws Exception {
         UUID id = UUID.randomUUID();
         CompleteBookingCommand command = new CompleteBookingCommand();
-        mockMvc.perform(post(BASE_URL + "/complete")
+        mockMvc.perform(post(BASE_URL + "/" + id + "/complete")
                 .with(authentication(
                     TestAuthentication.userWithAllBookingPermissions()
                 ))
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(command)))
+                .with(csrf()))
             .andExpect(status().isOk());
 
         verify(completeBookingHandler)
@@ -266,14 +260,13 @@ public class BookingControllerTestsIT extends BookingIntegrationTestBaseIT {
     @Test
     void completeBooking_WhenUserHasNoPermission_ShouldReturnForbidden()
         throws Exception {
+        UUID id = UUID.randomUUID();
         CompleteBookingCommand command = new CompleteBookingCommand();
-        mockMvc.perform(post(BASE_URL + "/complete")
+        mockMvc.perform(post(BASE_URL + "/" + id + "/complete")
                 .with(authentication(
                     TestAuthentication.userWithoutPermissions()
                 ))
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(command)))
+                .with(csrf()))
             .andExpect(status().isForbidden());
 
         verifyNoInteractions(completeBookingHandler);

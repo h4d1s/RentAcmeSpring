@@ -58,10 +58,11 @@ spring:
           target: static://inventory-service:9090
         user-service:
           target: static://user-service:9090
-  temporal:
-    connection:
-      target: ${TEMPORAL_ADDRESS}
-    namespace: ${TEMPORAL_NAMESPACE}
+
+temporal:
+  connection:
+    target: ${TEMPORAL_ADDRESS}
+  namespace: ${TEMPORAL_NAMESPACE}
 
 server:
   port: 8080

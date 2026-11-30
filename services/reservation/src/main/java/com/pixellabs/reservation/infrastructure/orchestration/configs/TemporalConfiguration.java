@@ -6,13 +6,26 @@ import com.pixellabs.reservation.infrastructure.orchestration.models.WorkflowCon
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowClientOptions;
 import io.temporal.serviceclient.WorkflowServiceStubs;
+import io.temporal.serviceclient.WorkflowServiceStubsOptions;
 import io.temporal.worker.Worker;
 import io.temporal.worker.WorkerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 @Configuration
 public class TemporalConfiguration {
+    @Bean
+    @Primary
+    public WorkflowServiceStubs workflowServiceStubs(
+        TemporalProperties properties) {
+        return WorkflowServiceStubs.newServiceStubs(
+            WorkflowServiceStubsOptions.newBuilder()
+                .setTarget(properties.connection().target())
+                .build()
+        );
+    }
+
     @Bean
     public WorkflowClient workflowClient(
         WorkflowServiceStubs serviceStubs,

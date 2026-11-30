@@ -1,6 +1,7 @@
 package com.pixellabs.reservation.application.booking.commands;
 
 import com.pixellabs.inventory.grpc.GetVehicleResponse;
+import com.pixellabs.libs.messaging.outbox.OutboxEventRepository;
 import com.pixellabs.reservation.application.useCases.bookings.commands.reserveBooking.ReserveBookingCommand;
 import com.pixellabs.reservation.application.useCases.bookings.commands.reserveBooking.ReserveBookingHandler;
 import com.pixellabs.reservation.domain.bookingAggregate.Booking;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -27,9 +29,12 @@ import static org.mockito.Mockito.*;
 public class ReserveBookingCommandHandlerTests {
     @Mock
     private BookingRepository bookingRepository;
-
+    @Mock
+    private OutboxEventRepository outboxEventRepository;
     @Mock
     private InventoryGrpcClientService inventoryGrpcClientService;
+    @Mock
+    private ObjectMapper objectMapper;
 
     @InjectMocks
     private ReserveBookingHandler handler;
@@ -58,6 +63,10 @@ public class ReserveBookingCommandHandlerTests {
             .thenReturn(response);
         when(bookingRepository.save(any(Booking.class)))
             .thenAnswer(invocation -> invocation.getArgument(0));
+        when(outboxEventRepository.save(any()))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+        when(objectMapper.writeValueAsString(any()))
+            .thenReturn("{}");
 
         // Act
         Booking result = handler.handle(command);
@@ -81,7 +90,7 @@ public class ReserveBookingCommandHandlerTests {
 
         // Act & Assert
         assertThatThrownBy(() -> handler.handle(command))
-            .isInstanceOf(IllegalStateException.class);
+            .isInstanceOf(Exception.class);
     }
 
     @Test

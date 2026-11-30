@@ -1,5 +1,6 @@
 package com.pixellabs.reservation.application.booking.commands;
 
+import com.pixellabs.libs.messaging.outbox.OutboxEventRepository;
 import com.pixellabs.reservation.application.useCases.bookings.commands.completeBooking.CompleteBookingHandler;
 import com.pixellabs.reservation.domain.bookingAggregate.Booking;
 import com.pixellabs.reservation.domain.bookingAggregate.BookingRepository;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -27,6 +29,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public class CompleteBookingCommandHandlerTests {
     @Mock
     private BookingRepository bookingRepository;
+    @Mock
+    private ObjectMapper objectMapper;
+    @Mock
+    private OutboxEventRepository outboxEventRepository;
 
     @InjectMocks
     private CompleteBookingHandler handler;
@@ -37,6 +43,9 @@ public class CompleteBookingCommandHandlerTests {
         // Arrange
         UUID bookingId = UUID.randomUUID();
         Booking booking = createBooking();
+        booking.confirm();
+        booking.pickUp();
+        booking.returnVehicle(1000);
 
         when(bookingRepository.findById(bookingId))
             .thenReturn(Optional.of(booking));
@@ -67,6 +76,9 @@ public class CompleteBookingCommandHandlerTests {
         // Arrange
         UUID bookingId = UUID.randomUUID();
         Booking booking = createBooking();
+        booking.confirm();
+        booking.pickUp();
+        booking.returnVehicle(1000);
         booking.complete();
 
         when(bookingRepository.findById(bookingId))

@@ -35,6 +35,12 @@ public abstract class BookingIntegrationTestBaseIT {
         new RabbitMQContainer(DockerImageName.parse("rabbitmq:4-management-alpine"))
             .withExposedPorts(5672);
 
+    @Container
+    protected static final GenericContainer<?> temporal =
+        new GenericContainer<>(DockerImageName.parse("temporalio/temporal:latest"))
+            .withCommand("server", "start-dev", "--ip", "0.0.0.0")
+            .withExposedPorts(7233);
+
     @DynamicPropertySource
     static void overrideProperties(DynamicPropertyRegistry registry) {
         // PostgreSQL
@@ -54,5 +60,12 @@ public abstract class BookingIntegrationTestBaseIT {
             () -> rabbitmq.getMappedPort(5672));
         registry.add("spring.rabbitmq.username", rabbitmq::getAdminUsername);
         registry.add("spring.rabbitmq.password", rabbitmq::getAdminPassword);
+
+        // Temporal
+        registry.add(
+            "temporal.connection.target",
+            () -> temporal.getHost() + ":" + temporal.getMappedPort(7233)
+        );
+        registry.add("temporal.namespace", () -> "default");
     }
 }

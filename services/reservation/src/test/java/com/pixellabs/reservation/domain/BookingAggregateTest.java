@@ -61,6 +61,9 @@ class BookingAggregateTest {
     void booking_setStatusComplete_statusChangedToComplete() throws ReservationDomainException {
         // Arrange
         Booking booking = createValidBooking();
+        booking.confirm();
+        booking.pickUp();
+        booking.returnVehicle(1000);
 
         // Act
         booking.complete();

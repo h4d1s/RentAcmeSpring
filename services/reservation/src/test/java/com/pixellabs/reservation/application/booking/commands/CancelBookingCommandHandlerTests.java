@@ -1,5 +1,8 @@
 package com.pixellabs.reservation.application.booking.commands;
 
+import com.pixellabs.libs.messaging.outbox.OutboxEventRepository;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBooking.CancelBookingHandler;
 import com.pixellabs.reservation.domain.bookingAggregate.Booking;
 import com.pixellabs.reservation.domain.bookingAggregate.BookingRepository;
@@ -24,9 +27,12 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CancelBookingCommandHandlerTests {
-
     @Mock
     private BookingRepository bookingRepository;
+    @Mock
+    private ObjectMapper objectMapper;
+    @Mock
+    private OutboxEventRepository outboxEventRepository;
 
     @InjectMocks
     private CancelBookingHandler handler;
@@ -40,6 +46,10 @@ class CancelBookingCommandHandlerTests {
 
         when(bookingRepository.findById(bookingId))
             .thenReturn(Optional.of(booking));
+        when(objectMapper.writeValueAsString(any()))
+            .thenReturn("{}");
+        when(outboxEventRepository.save(any()))
+            .thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
         handler.handle(bookingId);
@@ -68,6 +78,9 @@ class CancelBookingCommandHandlerTests {
         UUID bookingId = UUID.randomUUID();
 
         Booking booking = createBooking();
+        booking.confirm();
+        booking.pickUp();
+        booking.returnVehicle(1000);
         booking.complete();
 
         when(bookingRepository.findById(bookingId))
