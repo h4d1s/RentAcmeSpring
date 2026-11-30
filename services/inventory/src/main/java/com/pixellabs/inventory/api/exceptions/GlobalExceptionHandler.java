@@ -25,7 +25,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setTitle("Forbidden");
         problem.setDetail("You do not have permission to perform this action.");
         problem.setInstance(URI.create(request.getRequestURI()));
-        problem.setType(URI.create("about:blank"));
 
         return ResponseEntity
             .status(HttpStatus.FORBIDDEN)
@@ -42,7 +41,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             ex.getMessage()
         );
         problem.setTitle("Not Found");
-        problem.setType(URI.create("about:blank"));
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
     }
@@ -57,7 +55,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             "An unexpected error occurred."
         );
         problem.setTitle("Internal Server Error");
-        problem.setType(URI.create("about:blank"));
 
         return ResponseEntity.internalServerError().body(problem);
     }
@@ -72,7 +69,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             ex.getMessage()
         );
         problem.setTitle("Bad Request");
-        problem.setType(URI.create("about:blank"));
         problem.setProperty("errors", ex.getValidationErrors());
 
         return ResponseEntity.badRequest().body(problem);

@@ -11,7 +11,7 @@
 	<artifactId>gateway</artifactId>
 	<version>1.0.0</version>
 	<name>gateway</name>
-	<description>Gateway</description>
+	<description>Gateway service</description>
 
 	<properties>
 	</properties>

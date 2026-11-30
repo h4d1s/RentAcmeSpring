@@ -3,9 +3,13 @@ package com.pixellabs.reservation.api.controllers;
 import java.net.URI;
 import java.util.UUID;
 
+import com.pixellabs.reservation.application.useCases.bookings.commands.pickupBooking.PickupBookingHandler;
+import com.pixellabs.reservation.application.useCases.bookings.commands.returnBooking.ReturnBookingCommand;
+import com.pixellabs.reservation.application.useCases.bookings.commands.returnBooking.ReturnBookingHandler;
 import com.pixellabs.reservation.application.useCases.bookings.queries.getBooking.GetBookingQuery;
 import com.pixellabs.reservation.application.useCases.bookings.queries.getBookingList.GetBookingListQuery;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,13 +21,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBoooking.CancelBookingHandler;
+import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBooking.CancelBookingHandler;
 import com.pixellabs.reservation.application.useCases.bookings.commands.completeBooking.CompleteBookingHandler;
 import com.pixellabs.reservation.application.useCases.bookings.queries.getBooking.GetBookingHandler;
 import com.pixellabs.reservation.application.useCases.bookings.queries.getBookingList.GetBookingListHandler;
 import com.pixellabs.reservation.application.useCases.bookings.commands.reserveBooking.ReserveBookingHandler;
-import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBoooking.CancelBookingCommand;
-import com.pixellabs.reservation.application.useCases.bookings.commands.completeBooking.CompleteBookingCommand;
 import com.pixellabs.reservation.application.useCases.bookings.commands.reserveBooking.ReserveBookingCommand;
 import com.pixellabs.reservation.domain.bookingAggregate.Booking;
 import com.pixellabs.reservation.application.exceptions.NotFoundException;
@@ -40,6 +42,8 @@ public class BookingController {
 	private final GetBookingHandler getBookingHandler;
 	private final GetBookingListHandler getBookingListHandler;
 	private final ReserveBookingHandler reserveBookingHandler;
+	private final PickupBookingHandler pickupBookingHandler;
+	private final ReturnBookingHandler returnBookingHandler;
 	
 	@GetMapping
 	@PreAuthorize("@bookingAuthorization.canViewAll(authentication)")
@@ -58,8 +62,9 @@ public class BookingController {
 	
 	@PostMapping
 	@PreAuthorize("@bookingAuthorization.canReserve(authentication)")
-	public ResponseEntity<Booking> reserveBooking(@Valid @RequestBody ReserveBookingCommand command)
-        throws NotFoundException, ReservationDomainException {
+	public ResponseEntity<Booking> reserve(
+		@Valid @RequestBody ReserveBookingCommand command)
+            throws Exception {
 		Booking booking = reserveBookingHandler.handle(command);
 		String location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
@@ -67,20 +72,40 @@ public class BookingController {
                 .toString();
 		return ResponseEntity.created(URI.create(location)).body(booking);
 	}
-	
-	@PostMapping("/cancel")
-	@PreAuthorize("@bookingAuthorization.canCancel(authentication)")
-	public ResponseEntity<Void> cancelBooking(@Valid @RequestBody CancelBookingCommand command)
-			throws NotFoundException, ReservationDomainException {
-		cancelBookingHandler.handle(command);
+
+	@PostMapping("/{id}/pickup")
+	@PreAuthorize("@bookingAuthorization.canPickup(authentication)")
+	public ResponseEntity<Void> pickupBooking(
+		@PathVariable UUID id) throws ReservationDomainException, BadRequestException {
+		pickupBookingHandler.handle(id);
+		return ResponseEntity.ok().build();
+	}
+
+	@PostMapping("/{id}/return")
+	@PreAuthorize("@bookingAuthorization.canReturn(authentication)")
+	public ResponseEntity<Void> returnBooking(
+		@PathVariable UUID id,
+		@Valid @RequestBody ReturnBookingCommand command)
+		    throws ReservationDomainException, BadRequestException {
+		returnBookingHandler.handle(id, command);
 		return ResponseEntity.ok().build();
 	}
 	
-	@PostMapping("/complete")
+	@PostMapping("{id}/cancel")
+	@PreAuthorize("@bookingAuthorization.canCancel(authentication, #id)")
+	public ResponseEntity<Void> cancelBooking(
+		@PathVariable("id") UUID id)
+        throws NotFoundException, ReservationDomainException, BadRequestException {
+		cancelBookingHandler.handle(id);
+		return ResponseEntity.ok().build();
+	}
+	
+	@PostMapping("{id}/complete")
 	@PreAuthorize("@bookingAuthorization.canComplete(authentication)")
-	public ResponseEntity<Booking> completeBooking(@Valid @RequestBody CompleteBookingCommand command)
-			throws NotFoundException, ReservationDomainException {
-		completeBookingHandler.handle(command);
+	public ResponseEntity<Booking> completeBooking(
+		@PathVariable("id") UUID id)
+        throws NotFoundException, ReservationDomainException, BadRequestException {
+		completeBookingHandler.handle(id);
 		return ResponseEntity.ok().build();
 	}
 }

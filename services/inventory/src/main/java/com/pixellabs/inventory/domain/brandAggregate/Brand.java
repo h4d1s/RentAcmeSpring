@@ -28,7 +28,7 @@ public class Brand {
 		super();
 
 		this.id = UUID.randomUUID();
-		this.updateName(name);
+		this.rename(name);
 	}
 	
 	public void addModel(Model model) throws InventoryDomainException {
@@ -36,7 +36,7 @@ public class Brand {
 			throw new InventoryDomainException("Model cannot be null.");
 		}
 
-		model.updateBrand(this);
+		model.assignToBrand(this);
 		models.add(model);
 	}
 
@@ -57,7 +57,7 @@ public class Brand {
 		}
 	}
 
-	public void updateName(String newName) throws InventoryDomainException {
+	public void rename(String newName) throws InventoryDomainException {
 		validateName(newName);
 		this.name = newName;
 	}

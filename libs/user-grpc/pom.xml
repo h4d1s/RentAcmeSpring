@@ -21,6 +21,8 @@
         <grpc.version>1.85.1</grpc.version>
         <protobuf.version>4.33.0</protobuf.version>
         <mapstruct.version>1.6.3</mapstruct.version>
+
+        <rentacme.security-grpc.version>1.0.0</rentacme.security-grpc.version>
     </properties>
 
     <dependencies>
@@ -59,8 +61,7 @@
         <dependency>
             <groupId>com.pixellabs</groupId>
             <artifactId>security-grpc</artifactId>
-            <version>1.0.0</version>
-            <scope>compile</scope>
+            <version>${rentacme.security-grpc.version}</version>
         </dependency>
     </dependencies>
 

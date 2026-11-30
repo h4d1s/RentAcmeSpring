@@ -13,4 +13,4 @@ public record KeycloakUserRepresentation(
     Map<String, List<String>> attributes,
     List<String> requiredActions,
     List<String> groups
-) {}
+) { }

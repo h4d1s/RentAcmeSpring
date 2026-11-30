@@ -1,6 +1,5 @@
 package com.pixellabs.libs.eventbus.events;
 
-import com.pixellabs.libs.eventbus.BaseIntegrationEvent;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
@@ -9,7 +8,14 @@ public record PaymentIntentCanceledIntegrationEvent(
     @NotNull
     UUID correlateId,
     @NotNull
-    UUID paymentId,
+    UUID bookingId,
     @NotNull
-    UUID bookingId
-) implements BaseIntegrationEvent {}
+    UUID paymentId
+) implements IntegrationEvent {
+    public static final String EVENT_TYPE = "payment-intent.canceled";
+
+    @Override
+    public String eventType() {
+        return EVENT_TYPE;
+    }
+}

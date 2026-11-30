@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "8b71e4c2-9f35-46a0-bd82-3c6e1a5f907d",
-    "name": "RentAcme - User API",
-    "description": "User API requests through the RentAcme API Gateway.",
+    "name": "RentAcme - User service",
+    "description": "User service requests through the RentAcme Gateway service.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -12,16 +12,6 @@
         "key": "tokenType",
         "value": "Bearer",
         "type": "string"
-      },
-      {
-        "key": "token_id",
-        "value": "{{tokenId}}",
-        "type": "string"
-      },
-      {
-        "key": "expires_in",
-        "value": 300,
-        "type": "number"
       },
       {
         "key": "clientId",
@@ -65,25 +55,20 @@
       },
       {
         "key": "grant_type",
-        "value": "authorization_code_with_pkce",
+        "value": "authorization_code",
         "type": "string"
       },
       {
         "key": "useBrowser",
         "value": false,
         "type": "boolean"
-      },
-      {
-        "key": "id",
-        "value": "collection/0610694b-319a-4827-8867-4103b8610d7f/8b869c13-2d81-4140-8bc0-bb99b4e29eae",
-        "type": "string"
       }
     ]
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://auth.rent-acme.local:5000"
+      "value": "http://api.rent-acme.local:5000"
     },
     {
       "key": "version",
@@ -126,8 +111,7 @@
                 }
               ]
             }
-          },
-          "response": []
+          }
         },
         {
           "name": "Get User",
@@ -154,14 +138,14 @@
                 }
               ]
             }
-          },
-          "response": []
+          }
         },
         {
           "name": "Update User",
           "request": {
             "method": "PUT",
             "header": [
+              { "key": "Content-Type", "value": "application/json" }
             ],
             "body": {
               "mode": "raw",
@@ -173,7 +157,7 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/{{version}}/accounts/users/:userIdToUpdate",
+              "raw": "{{baseUrl}}/api/{{version}}/accounts/users/:userId",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -182,17 +166,16 @@
                 "{{version}}",
                 "accounts",
                 "users",
-                ":userIdToUpdate"
+                ":userId"
               ],
               "variable": [
                 {
-                  "key": "userIdToUpdate",
+                  "key": "userId",
                   "value": ""
                 }
               ]
             }
-          },
-          "response": []
+          }
         },
         {
           "name": "Delete User",
@@ -200,17 +183,8 @@
             "method": "DELETE",
             "header": [
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
-              "raw": "{{baseUrl}}/api/{{version}}/accounts/users/:userIdToDelete",
+              "raw": "{{baseUrl}}/api/{{version}}/accounts/users/:userId",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -219,17 +193,16 @@
                 "{{version}}",
                 "accounts",
                 "users",
-                ":userIdToDelete"
+                ":userId"
               ],
               "variable": [
                 {
-                  "key": "userIdToDelete",
+                  "key": "userId",
                   "value": ""
                 }
               ]
             }
-          },
-          "response": []
+          }
         }
       ]
     }

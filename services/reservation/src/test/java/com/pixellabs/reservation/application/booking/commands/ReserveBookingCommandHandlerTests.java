@@ -35,7 +35,7 @@ public class ReserveBookingCommandHandlerTests {
     private ReserveBookingHandler handler;
 
     @Test
-    void handle_WhenVehicleExists_ShouldReserveBooking() throws ReservationDomainException {
+    void handle_WhenVehicleExists_ShouldReserveBooking() throws Exception {
         // Arrange
         UUID vehicleId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();

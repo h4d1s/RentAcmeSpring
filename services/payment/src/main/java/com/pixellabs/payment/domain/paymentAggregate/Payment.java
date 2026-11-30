@@ -5,6 +5,7 @@ import com.pixellabs.payment.domain.paymentAggregate.events.PaymentIntentCancele
 import com.pixellabs.payment.domain.paymentAggregate.events.PaymentIntentCreatedDomainEvent;
 import com.pixellabs.payment.domain.paymentAggregate.events.PaymentIntentFailedDomainEvent;
 import com.pixellabs.payment.domain.paymentAggregate.events.PaymentIntentSucceededDomainEvent;
+import com.pixellabs.payment.domain.shared.AggregateType;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -17,7 +18,8 @@ import java.util.UUID;
 @Getter
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Payment extends AbstractAggregateRoot<Payment> {
+public class Payment extends AbstractAggregateRoot<Payment>
+    implements AggregateType {
     @Id
     private UUID id;
     @Column(nullable = false, unique = true)
@@ -157,5 +159,10 @@ public class Payment extends AbstractAggregateRoot<Payment> {
             "It is not possible to change the payment status from "
                 + status + " to " + statusToChange + "."
         );
+    }
+
+    @Override
+    public String aggregateType() {
+        return "Payment";
     }
 }

@@ -15,11 +15,27 @@ spring:
     port: ${RABBITMQ_PORT}
     username: ${RABBITMQ_USER}
     password: ${RABBITMQ_PASS}
+
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          initial-interval: 1000ms
+          multiplier: 2.0
+          max-interval: 10000ms
+          max-retries: 4
   grpc:
     client:
       channel:
         user-service:
-          target: static://user-api:9090
+          target: static://user-service:9090
   security:
     oauth2:
       resourceserver:
@@ -27,7 +43,7 @@ spring:
           issuer-uri: ${KEYCLOAK_ISSUER_URI}
           jwk-set-uri: ${KEYCLOAK_JWK_SET_URI}
           audiences:
-            - user-api
+            - user-service
       client:
         registration:
           keycloak:

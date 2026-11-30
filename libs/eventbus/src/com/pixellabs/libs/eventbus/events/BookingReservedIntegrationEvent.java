@@ -4,8 +4,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.pixellabs.libs.eventbus.BaseIntegrationEvent;
-
 public record BookingReservedIntegrationEvent(
 	UUID correlateId,
 	UUID bookingId,
@@ -14,4 +12,11 @@ public record BookingReservedIntegrationEvent(
 	Instant pickupAt,
 	Instant returnAt,
 	BigDecimal price
-) implements BaseIntegrationEvent {}
+) implements IntegrationEvent {
+	public static final String EVENT_TYPE = "booking.reserved";
+
+	@Override
+	public String eventType() {
+		return EVENT_TYPE;
+	}
+}

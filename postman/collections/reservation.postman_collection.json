@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "f3c82a91-7d46-4b5e-9e21-6a8d0f3c5b72",
-    "name": "RentAcme - Reservation API",
-    "description": "Reservation API requests through the RentAcme API Gateway.",
+    "_postman_id": "32ba6b6d-8cf7-4ad2-b51c-e948ea358e71",
+    "name": "RentAcme - Reservation service",
+    "description": "Reservation service requests through the RentAcme Gateway service.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -65,25 +65,20 @@
       },
       {
         "key": "grant_type",
-        "value": "authorization_code_with_pkce",
+        "value": "authorization_code",
         "type": "string"
       },
       {
         "key": "useBrowser",
         "value": false,
         "type": "boolean"
-      },
-      {
-        "key": "id",
-        "value": "collection/0610694b-319a-4827-8867-4103b8610d7f/8b869c13-2d81-4140-8bc0-bb99b4e29eae",
-        "type": "string"
       }
     ]
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://auth.rent-acme.local:5000"
+      "value": "http://api.rent-acme.local:5000"
     },
     {
       "key": "version",
@@ -102,8 +97,7 @@
           "name": "Get All Bookings",
           "request": {
             "method": "GET",
-            "header": [
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/{{version}}/reservations/bookings?page=1&pageSize=10",
               "host": [
@@ -126,15 +120,13 @@
                 }
               ]
             }
-          },
-          "response": []
+          }
         },
         {
           "name": "Get Booking by ID",
           "request": {
             "method": "GET",
-            "header": [
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/{{version}}/reservations/bookings/:bookingId",
               "host": [
@@ -154,14 +146,14 @@
                 }
               ]
             }
-          },
-          "response": []
+          }
         },
         {
           "name": "Reserve Booking",
           "request": {
             "method": "POST",
             "header": [
+              { "key": "Content-Type", "value": "application/json" }
             ],
             "body": {
               "mode": "raw",
@@ -184,18 +176,16 @@
                 "bookings"
               ]
             }
-          },
-          "response": []
+          }
         },
         {
           "name": "Complete Booking",
           "request": {
             "method": "POST",
-            "header": [
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": \"{{targetBookingId}}\"\n}",
+              "raw": "",
               "options": {
                 "raw": {
                   "language": "json"
@@ -203,7 +193,7 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/{{version}}/reservations/bookings/complete",
+              "raw": "{{baseUrl}}/api/{{version}}/reservations/bookings/:bookingId/complete",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -212,21 +202,26 @@
                 "{{version}}",
                 "reservations",
                 "bookings",
+                ":bookingId",
                 "complete"
+              ],
+              "variable": [
+                {
+                  "key": "bookingId",
+                  "value": ""
+                }
               ]
             }
-          },
-          "response": []
+          }
         },
         {
           "name": "Cancel Booking",
           "request": {
             "method": "POST",
-            "header": [
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": \"{{targetBookingId}}\"\n}",
+              "raw": "",
               "options": {
                 "raw": {
                   "language": "json"
@@ -234,7 +229,7 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/{{version}}/reservations/bookings/cancel",
+              "raw": "{{baseUrl}}/api/{{version}}/reservations/bookings/:bookingId/cancel",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -243,11 +238,91 @@
                 "{{version}}",
                 "reservations",
                 "bookings",
+                ":bookingId",
                 "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "bookingId",
+                  "value": ""
+                }
               ]
             }
-          },
-          "response": []
+          }
+        },
+        {
+          "name": "Pickup Booking",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/reservations/bookings/:bookingId/pickup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "reservations",
+                "bookings",
+                ":bookingId",
+                "pickup"
+              ],
+              "variable": [
+                {
+                  "key": "bookingId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Return Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odometerReading\": 10892\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{version}}/reservations/bookings/:bookingId/return",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{version}}",
+                "reservations",
+                "bookings",
+                ":bookingId",
+                "return"
+              ],
+              "variable": [
+                {
+                  "key": "bookingId",
+                  "value": ""
+                }
+              ]
+            }
+          }
         }
       ]
     }

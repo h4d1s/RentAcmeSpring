@@ -32,7 +32,6 @@ public class Model extends AbstractAggregateRoot<Model> {
 
 	@JsonIgnore
 	@ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "brand_id")
 	private Brand brand;
 
 	@JsonIgnore
@@ -48,7 +47,7 @@ public class Model extends AbstractAggregateRoot<Model> {
 		super();
 
 		this.id = UUID.randomUUID();
-		this.updateName(name);
+		this.rename(name);
 		this.updateYearOfProduction(yearOfProduction);
 		this.updateNumberOfSeats(numberOfSeats);
 		this.updateCategory(category);
@@ -70,7 +69,7 @@ public class Model extends AbstractAggregateRoot<Model> {
 			throw new InventoryDomainException("Variant cannot be null.");
 		}
 
-		variant.updateModel(this);
+		variant.assignToModel(this);
 		variants.add(variant);
 	}
 	
@@ -82,7 +81,7 @@ public class Model extends AbstractAggregateRoot<Model> {
 		}
     }
 
-	public void updateName(String newName) throws InventoryDomainException {
+	public void rename(String newName) throws InventoryDomainException {
 		validateName(newName);
 		this.name = newName;
 	}
@@ -101,7 +100,7 @@ public class Model extends AbstractAggregateRoot<Model> {
 		this.category = category;
 	}
 
-	public void updateBrand(Brand brand) throws InventoryDomainException {
+	public void assignToBrand(Brand brand) throws InventoryDomainException {
 		if (brand == null) {
 			throw new InventoryDomainException("Brand cannot be null.");
 		}

@@ -8,7 +8,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 public record UpdateModelCommand(
-    UUID id,
     @NotBlank String name,
     @Positive int yearOfProduction,
     @Positive int numberOfSeats,

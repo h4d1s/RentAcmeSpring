@@ -23,6 +23,10 @@ public class SecurityConfig {
                     HttpMethod.POST,
                     "/api/v1/webhooks/stripe"
                 ).permitAll()
+                .requestMatchers(
+                    "/actuator/health",
+                    "/actuator/health/**"
+                ).permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth2 -> oauth2

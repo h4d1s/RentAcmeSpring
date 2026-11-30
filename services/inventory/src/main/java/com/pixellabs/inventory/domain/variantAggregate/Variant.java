@@ -32,7 +32,6 @@ public class Variant extends AbstractAggregateRoot<Variant> {
 
 	@JsonIgnore
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "model_id")
 	private Model model;
 
 	public Variant(
@@ -45,7 +44,7 @@ public class Variant extends AbstractAggregateRoot<Variant> {
 		super();
 
 		this.id = UUID.randomUUID();
-		this.updateName(name);
+		this.rename(name);
 		this.updateGearbox(gearbox);
 		this.updateFuelType(fuelType);
 		this.updatePower(power);
@@ -53,7 +52,7 @@ public class Variant extends AbstractAggregateRoot<Variant> {
 		this.model = model;
 	}
 
-	public void updateName(String name) throws InventoryDomainException {
+	public void rename(String name) throws InventoryDomainException {
 		validateName(name);
 		this.name = name;
 	}
@@ -76,7 +75,7 @@ public class Variant extends AbstractAggregateRoot<Variant> {
 		this.engineSize = engineSize;
 	}
 
-	public void updateModel(Model model) throws InventoryDomainException {
+	public void assignToModel(Model model) throws InventoryDomainException {
 		if (model == null) {
 			throw new InventoryDomainException("Model cannot be null.");
 		}

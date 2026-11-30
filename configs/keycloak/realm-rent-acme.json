@@ -58,7 +58,7 @@
           "client": {
             "rent-acme-api": [
               "booking.reserve",
-              "booking.cancel",
+              "booking.cancel.own",
               "booking.view.own",
 
               "user.view.own",
@@ -77,8 +77,12 @@
               "booking.reserve",
               "booking.cancel",
               "booking.complete",
+              "booking.pickup",
+              "booking.return",
               "booking.view.own",
               "booking.view.any",
+              "booking.cancel.own",
+              "booking.cancel.any",
 
               "brand.create",
               "brand.update",
@@ -112,8 +116,13 @@
         { "name": "booking.reserve" },
         { "name": "booking.cancel" },
         { "name": "booking.complete" },
+        { "name": "booking.pickup" },
+        { "name": "booking.return" },
+
         { "name": "booking.view.own" },
         { "name": "booking.view.any" },
+        { "name": "booking.cancel.own" },
+        { "name": "booking.cancel.any" },
 
         { "name": "brand.create" },
         { "name": "brand.update" },

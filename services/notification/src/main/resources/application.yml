@@ -1,11 +1,36 @@
 spring:
   application:
     name: notification
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
   rabbitmq:
     host: ${RABBITMQ_HOST}
     port: ${RABBITMQ_PORT}
     username: ${RABBITMQ_USER}
     password: ${RABBITMQ_PASS}
+
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          initial-interval: 1000ms
+          multiplier: 2.0
+          max-interval: 10000ms
+          max-retries: 4
   security:
     oauth2:
       client:
@@ -34,9 +59,9 @@ spring:
     client:
       channel:
         reservation-service:
-          target: static://reservation-api:9090
+          target: static://reservation-service:9090
         user-service:
-          target: static://user-api:9090
+          target: static://user-service:9090
 
 management:
   endpoints:

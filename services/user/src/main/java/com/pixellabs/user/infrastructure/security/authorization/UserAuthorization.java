@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import java.util.Objects;
 import java.util.UUID;
 
-@Component("userAuthorization")
+@Component
 @RequiredArgsConstructor
 public class UserAuthorization {
     private final UserRepository userRepository;

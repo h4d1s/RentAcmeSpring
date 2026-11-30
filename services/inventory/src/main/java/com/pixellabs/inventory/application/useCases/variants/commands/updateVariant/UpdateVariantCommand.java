@@ -9,7 +9,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 public record UpdateVariantCommand(
-    UUID id,
     @NotBlank String name,
     @NotNull Gearbox gearbox,
     @NotNull FuelType fuelType,

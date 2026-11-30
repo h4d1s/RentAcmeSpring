@@ -1,9 +1,9 @@
 {
   "info": {
     "_postman_id": "6e04fc9e-c7e5-4b99-998b-842dd16b5df7",
-    "name": "RentAcme - Payment API",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "31133590"
+    "name": "RentAcme - Payment service",
+    "description": "Payment Service requests through the RentAcme Gateway Service.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {

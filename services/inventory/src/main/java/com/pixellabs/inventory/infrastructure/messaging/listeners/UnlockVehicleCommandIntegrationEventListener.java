@@ -1,84 +1,87 @@
 package com.pixellabs.inventory.infrastructure.messaging.listeners;
 
-import com.pixellabs.libs.eventbus.Queues;
-import com.pixellabs.libs.eventbus.Exchanges;
-import com.pixellabs.libs.eventbus.RoutingKeys;
-import com.pixellabs.libs.eventbus.commands.UnlockVehicleCommand;
-import com.pixellabs.libs.eventbus.events.VehicleUnavailableIntegrationEvent;
-import com.pixellabs.libs.eventbus.events.VehicleUnlockedIntegrationEvent;
+import com.pixellabs.inventory.application.exceptions.NotFoundException;
+import com.pixellabs.inventory.domain.exceptions.InventoryDomainException;
 import com.pixellabs.inventory.domain.vehicleAggregate.VehicleRepository;
-import com.pixellabs.inventory.domain.vehicleAggregate.VehicleStatus;
+import com.pixellabs.inventory.infrastructure.messaging.RabbitQueues;
+import com.pixellabs.libs.eventbus.commands.UnlockVehicleIntegrationCommand;
+import com.pixellabs.libs.eventbus.events.VehicleUnlockedIntegrationEvent;
+import com.pixellabs.libs.messaging.inbox.InboxEvent;
+import com.pixellabs.libs.messaging.inbox.InboxEventRepository;
+import com.pixellabs.libs.messaging.outbox.OutboxEvent;
+import com.pixellabs.libs.messaging.outbox.OutboxEventRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class UnlockVehicleCommandIntegrationEventListener {
     private final VehicleRepository vehicleRepository;
-    private final RabbitTemplate rabbitTemplate;
+    private final InboxEventRepository inboxEventRepository;
+    private final ObjectMapper objectMapper;
+    private final OutboxEventRepository outboxEventRepository;
 
     @Transactional
-    @RabbitListener(queues = Queues.VEHICLE_UNLOCK_COMMAND)
-    public void consume(UnlockVehicleCommand command) {
+    @RabbitListener(
+        queues = RabbitQueues.INVENTORY_VEHICLE_UNLOCK_COMMAND_QUEUE,
+        containerFactory = "rawRabbitListenerContainerFactory"
+    )
+    public void handle(Message message) throws InventoryDomainException {
+        MessageProperties props = message.getMessageProperties();
+        String messageId = props.getMessageId();
+        String eventType = props.getType();
+        Object aggregateIdHeader = props.getHeaders().get("aggregateId");
+        Object aggregateTypeHeader = props.getHeaders().get("aggregateType");
+        String aggregateId = aggregateIdHeader != null ? aggregateIdHeader.toString() : null;
+        String aggregateType = aggregateTypeHeader != null ? aggregateTypeHeader.toString() : null;
+        String payload = new String(message.getBody(), StandardCharsets.UTF_8);
+
+        if(inboxEventRepository.existsByMessageId(messageId)) {
+            return;
+        }
+        UnlockVehicleIntegrationCommand command = objectMapper.readValue(
+            payload,
+            UnlockVehicleIntegrationCommand.class
+        );
+
         UUID vehicleId = command.vehicleId();
         UUID bookingId = command.bookingId();
         UUID correlateId = command.correlateId();
 
-        try {
-            var vehicle = vehicleRepository.findById(vehicleId)
-                .orElse(null);
+        var vehicle = vehicleRepository.findById(vehicleId)
+            .orElseThrow(() -> new NotFoundException("Vehicle not found."));
+        vehicle.returnVehicle();
+        vehicleRepository.save(vehicle);
 
-            if (vehicle == null) {
-                publishVehicleUnavailable(correlateId, bookingId);
-                return;
-            }
+        InboxEvent inboxEvent = new InboxEvent(
+            messageId,
+            aggregateType,
+            aggregateId,
+            eventType,
+            payload
+        );
+        inboxEventRepository.save(inboxEvent);
 
-            if (vehicle.getStatus() == VehicleStatus.AVAILABLE) {
-                log.info("Vehicle {} is already available", vehicleId);
-                return;
-            }
-
-            publishVehicleUnlocked(correlateId, bookingId, vehicleId);
-        } catch (Exception ex) {
-            log.error("Failed to unlock vehicle {}", vehicleId, ex);
-            throw ex;
-        }
-    }
-
-    private void publishVehicleUnlocked(
-        UUID correlateId,
-        UUID bookingId,
-        UUID vehicleId) {
-
-        var event = new VehicleUnlockedIntegrationEvent(
+        VehicleUnlockedIntegrationEvent event = new VehicleUnlockedIntegrationEvent(
             correlateId,
             bookingId,
             vehicleId
         );
-        rabbitTemplate.convertAndSend(
-            Exchanges.INVENTORY,
-            RoutingKeys.VEHICLE_UNLOCKED,
-            event
+        String serializedEvent = objectMapper.writeValueAsString(event);
+        OutboxEvent outbox = new OutboxEvent(
+            vehicle.aggregateType(),
+            vehicle.getId().toString(),
+            event.eventType(),
+            serializedEvent
         );
-    }
-
-    private void publishVehicleUnavailable(
-        UUID correlateId,
-        UUID bookingId) {
-        log.warn("Vehicle not available for booking: {}", bookingId);
-
-        var event = new VehicleUnavailableIntegrationEvent(correlateId, bookingId);
-        rabbitTemplate.convertAndSend(
-            Exchanges.INVENTORY,
-            RoutingKeys.VEHICLE_UNAVAILABLE,
-            event
-        );
+        outboxEventRepository.save(outbox);
     }
 }

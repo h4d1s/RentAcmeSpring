@@ -20,13 +20,8 @@ public record UpdateUserCommand (
     String lastName,
 
     String phoneNumber,
-
     String street,
-
     String city,
-
-    @NotBlank
     String postalCode,
-
     String country
 ) {}

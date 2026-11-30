@@ -1,12 +1,12 @@
 package com.pixellabs.reservation.application.booking.commands;
 
-import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBoooking.CancelBookingCommand;
-import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBoooking.CancelBookingHandler;
+import com.pixellabs.reservation.application.useCases.bookings.commands.cancelBooking.CancelBookingHandler;
 import com.pixellabs.reservation.domain.bookingAggregate.Booking;
 import com.pixellabs.reservation.domain.bookingAggregate.BookingRepository;
 import com.pixellabs.reservation.domain.bookingAggregate.BookingStatus;
 import com.pixellabs.reservation.application.exceptions.NotFoundException;
 import com.pixellabs.reservation.domain.exceptions.ReservationDomainException;
+import org.apache.coyote.BadRequestException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -32,7 +32,8 @@ class CancelBookingCommandHandlerTests {
     private CancelBookingHandler handler;
 
     @Test
-    void handle_WhenBookingExists_ShouldCancelBooking() throws ReservationDomainException {
+    void handle_WhenBookingExists_ShouldCancelBooking()
+        throws ReservationDomainException, BadRequestException {
         // Arrange
         UUID bookingId = UUID.randomUUID();
         Booking booking = createBooking();
@@ -40,10 +41,8 @@ class CancelBookingCommandHandlerTests {
         when(bookingRepository.findById(bookingId))
             .thenReturn(Optional.of(booking));
 
-        CancelBookingCommand command = new CancelBookingCommand(bookingId);
-
         // Act
-        handler.handle(command);
+        handler.handle(bookingId);
 
         // Assert
         assertThat(booking.getStatus())
@@ -58,10 +57,8 @@ class CancelBookingCommandHandlerTests {
         when(bookingRepository.findById(bookingId))
             .thenReturn(Optional.empty());
 
-        CancelBookingCommand command = new CancelBookingCommand(bookingId);
-
         // Act & Assert
-        assertThatThrownBy(() -> handler.handle(command))
+        assertThatThrownBy(() -> handler.handle(bookingId))
             .isInstanceOf(NotFoundException.class);
     }
 
@@ -71,15 +68,13 @@ class CancelBookingCommandHandlerTests {
         UUID bookingId = UUID.randomUUID();
 
         Booking booking = createBooking();
-        booking.updateCompleteStatus();
+        booking.complete();
 
         when(bookingRepository.findById(bookingId))
             .thenReturn(Optional.of(booking));
 
-        CancelBookingCommand command = new CancelBookingCommand(bookingId);
-
         // Act & Assert
-        assertThatThrownBy(() -> handler.handle(command))
+        assertThatThrownBy(() -> handler.handle(bookingId))
             .isInstanceOf(ReservationDomainException.class);
 
         assertThat(booking.getStatus())

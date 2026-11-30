@@ -63,7 +63,7 @@ class BookingAggregateTest {
         Booking booking = createValidBooking();
 
         // Act
-        booking.updateCompleteStatus();
+        booking.complete();
 
         // Assert
         assertThat(booking.getStatus())

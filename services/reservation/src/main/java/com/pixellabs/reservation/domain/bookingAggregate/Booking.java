@@ -5,14 +5,13 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
+import com.pixellabs.reservation.domain.bookingAggregate.events.*;
+import com.pixellabs.reservation.domain.shared.AggregateType;
+import com.pixellabs.reservation.domain.shared.AggregateTypes;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import lombok.AccessLevel;
 import org.springframework.data.domain.AbstractAggregateRoot;
-
-import com.pixellabs.reservation.domain.bookingAggregate.events.BookingCanceledDomainEvent;
-import com.pixellabs.reservation.domain.bookingAggregate.events.BookingCompletedDomainEvent;
-import com.pixellabs.reservation.domain.bookingAggregate.events.BookingReservedDomainEvent;
 import com.pixellabs.reservation.domain.exceptions.ReservationDomainException;
 
 import jakarta.persistence.Entity;
@@ -23,7 +22,8 @@ import lombok.NoArgsConstructor;
 @Getter
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Booking extends AbstractAggregateRoot<Booking> {
+public class Booking extends AbstractAggregateRoot<Booking>
+    implements AggregateType {
 	@Id
 	private UUID id;
 	private UUID vehicleId;
@@ -49,14 +49,14 @@ public class Booking extends AbstractAggregateRoot<Booking> {
 		updatePickupAt(pickupAt);
 		updateReturnAt(returnAt);
 
-		this.status = BookingStatus.RESERVED;
+		this.status = BookingStatus.PENDING_PAYMENT;
 		this.bookingAt = Instant.now();
 		
-		registerEvent(new BookingReservedDomainEvent(this));
+		registerEvent(new BookingPendingPaymentDomainEvent(this));
 	}
 
-	public void updateCompleteStatus() throws ReservationDomainException {
-		if (status != BookingStatus.RESERVED) {
+	public void complete() throws ReservationDomainException {
+		if (status != BookingStatus.RETURNED) {
 			statusChangeException(BookingStatus.COMPLETED);
 		}
 
@@ -64,13 +64,76 @@ public class Booking extends AbstractAggregateRoot<Booking> {
 		registerEvent(new BookingCompletedDomainEvent(this));
 	}
 
-	public void updateCanceledStatus() throws ReservationDomainException {
-		if (status != BookingStatus.RESERVED) {
+	public void cancel() throws ReservationDomainException {
+		if (status != BookingStatus.PENDING_PAYMENT) {
 			statusChangeException(BookingStatus.CANCELED);
 		}
 
 		this.status = BookingStatus.CANCELED;
 		registerEvent(new BookingCanceledDomainEvent(this));
+	}
+
+	public void confirm() throws ReservationDomainException {
+		if (status != BookingStatus.PENDING_PAYMENT) {
+			statusChangeException(BookingStatus.CONFIRMED);
+		}
+
+		this.status = BookingStatus.CONFIRMED;
+		registerEvent(new BookingConfirmedDomainEvent(this));
+	}
+
+	public void pickUp() throws ReservationDomainException {
+		if (status != BookingStatus.CONFIRMED) {
+			statusChangeException(BookingStatus.ACTIVE);
+		}
+
+		this.status = BookingStatus.ACTIVE;
+		registerEvent(new BookingConfirmedDomainEvent(this));
+	}
+
+	public void expire() throws ReservationDomainException {
+		if (status != BookingStatus.PENDING_PAYMENT) {
+			statusChangeException(BookingStatus.EXPIRED);
+		}
+
+		this.status = BookingStatus.EXPIRED;
+		registerEvent(new BookingConfirmedDomainEvent(this));
+	}
+
+	public void returnVehicle(int mileageKm) throws ReservationDomainException {
+		if (status != BookingStatus.ACTIVE) {
+			statusChangeException(BookingStatus.RETURNED);
+		}
+
+		this.status = BookingStatus.RETURNED;
+		registerEvent(new BookingReturnedDomainEvent(this, mileageKm));
+	}
+
+	public void markNoShow() throws ReservationDomainException {
+		if (status != BookingStatus.CONFIRMED) {
+			statusChangeException(BookingStatus.NO_SHOW);
+		}
+
+		this.status = BookingStatus.NO_SHOW;
+		registerEvent(new BookingNoShowDomainEvent(this));
+	}
+
+	public void markOverdue() throws ReservationDomainException {
+		if (status != BookingStatus.ACTIVE) {
+			statusChangeException(BookingStatus.OVERDUE);
+		}
+
+		this.status = BookingStatus.OVERDUE;
+		registerEvent(new BookingOverdueDomainEvent(this));
+	}
+
+	public void fail() throws ReservationDomainException {
+		if (status != BookingStatus.PENDING_PAYMENT) {
+			statusChangeException(BookingStatus.FAILED);
+		}
+
+		this.status = BookingStatus.FAILED;
+		registerEvent(new BookingFailedDomainEvent(this));
 	}
 
 	private void validatePickupAt(
@@ -155,5 +218,10 @@ public class Booking extends AbstractAggregateRoot<Booking> {
 		this.price = rentalPricePerDay.multiply(
 			BigDecimal.valueOf(days)
 		);
+	}
+
+	@Override
+	public String aggregateType() {
+		return AggregateTypes.BOOKING;
 	}
 }

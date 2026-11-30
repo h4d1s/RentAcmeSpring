@@ -3,8 +3,10 @@ package com.pixellabs.reservation.infrastructure.security.config;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.*;
-import org.springframework.security.config.Customizer;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -15,7 +17,6 @@ import org.springframework.security.oauth2.server.resource.web.access.BearerToke
 import org.springframework.security.web.SecurityFilterChain;
 import tools.jackson.databind.ObjectMapper;
 
-import java.net.URI;
 import java.util.Collection;
 import java.util.HashSet;
 
@@ -31,6 +32,10 @@ public class SecurityConfig {
         return http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(
+                    "/actuator/health",
+                    "/actuator/health/**"
+                ).permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(exceptions -> exceptions
@@ -44,7 +49,6 @@ public class SecurityConfig {
                         "Authentication is required or the access token is invalid."
                     );
                     problem.setTitle("Unauthorized");
-                    problem.setType(URI.create("about:blank"));
 
                     objectMapper.writeValue(response.getOutputStream(), problem);
                 })
@@ -59,13 +63,14 @@ public class SecurityConfig {
                         "You do not have permission to access this resource."
                     );
                     problem.setTitle("Forbidden");
-                    problem.setType(URI.create("about:blank"));
 
                     objectMapper.writeValue(response.getOutputStream(), problem);
                 })
             )
             .oauth2ResourceServer(oauth ->
-                oauth.jwt(Customizer.withDefaults())
+                oauth.jwt(jwt ->
+                    jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
+                )
             )
             .build();
     }
